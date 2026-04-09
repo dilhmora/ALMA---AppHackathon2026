@@ -227,15 +227,15 @@ struct PatientCompanionView: View {
         .fullScreenCover(isPresented: $audioSentinel.someoneIsSpeaking) {
             ALMASentinelView(store: store)
                 .onAppear {
-                    // AUTO-SUEÑO: Le damos a FaceNet 5 segundos para reconocer el rostro.
-                    // Pasados los 5 segundos, cerramos la cámara y ALMA vuelve a dormir.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
-                        audioSentinel.someoneIsSpeaking = false
+                    // AUTO-SUEÑO: 6 s para que FaceNet reconozca el rostro y el paciente lea el mensaje.
+                    // startCooldown() cierra la pantalla e impide re-disparos por 40 s.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 6.0) {
+                        audioSentinel.startCooldown()
                     }
                 }
                 .onDisappear {
-                    // Reiniciamos el gatillo para que pueda volver a activarse más tarde
-                    audioSentinel.someoneIsSpeaking = false
+                    // También inicia el cooldown si el cuidador cierra manualmente
+                    audioSentinel.startCooldown()
                 }
         }
     }
